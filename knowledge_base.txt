@@ -1,0 +1,212 @@
+FUNDAMENTALS
+
+Data analysis is the process of collecting, cleaning, transforming, exploring and interpreting data to find useful patterns, answer questions and support decisions. It combines statistics, domain knowledge and tools such as SQL, spreadsheets, Python or R.
+
+A typical workflow is: 1) Define the question or business problem. 2) Collect the data. 3) Clean and prepare it. 4) Explore it (EDA). 5) Analyze or model it. 6) Visualize and interpret results. 7) Communicate findings and recommendations. 8) Monitor and iterate. In practice these steps loop back on each other.
+
+Descriptive analytics explains what happened (reports, dashboards). Diagnostic analytics explains why it happened (drill-downs, correlations, root-cause analysis). Predictive analytics estimates what is likely to happen (forecasting, classification). Prescriptive analytics recommends what to do (optimization, simulation, decision rules).
+
+Data analysts answer business questions using existing data, mostly through querying, reporting and visualization. Data scientists build statistical and machine learning models, often for prediction. Data engineers build and maintain the pipelines, warehouses and infrastructure that deliver reliable data. The roles overlap, and titles vary by company.
+
+A metric is any quantitative measurement (revenue, sessions, average order value). A KPI (key performance indicator) is a metric tied to a specific business goal and tracked against a target. A dimension is a descriptive attribute used to slice metrics, such as country, product category or month.
+
+
+DATA TYPES AND SOURCES
+
+Structured data fits fixed rows and columns, such as relational database tables or spreadsheets. Semi-structured data has some organization but no rigid schema, such as JSON, XML or log files. Unstructured data has no predefined format, such as free text, images, audio and video.
+
+Categorical variables are either nominal (no order, e.g. color) or ordinal (ordered, e.g. low/medium/high). Numerical variables are either discrete (countable, e.g. number of orders) or continuous (measurable on a range, e.g. height). Datetime variables represent points in time. Knowing the type determines which summaries, charts and tests are appropriate.
+
+Primary data is collected directly for your own purpose, for example through surveys, experiments or sensors. Secondary data was collected by someone else and reused, for example government statistics, public datasets or company databases. Primary data fits your question better but costs more; secondary data is cheaper but may not match your needs exactly.
+
+Time series data is a sequence of observations recorded at successive points in time, such as daily sales or hourly temperature. Typical components are trend, seasonality, cycles and noise. Analysis often involves resampling, moving averages, decomposition and forecasting, and observations must not be shuffled randomly because order matters.
+
+
+DATA CLEANING
+
+Data cleaning (or wrangling) is the process of fixing or removing incorrect, incomplete, duplicated or inconsistently formatted data. It matters because analysis and models built on dirty data give misleading results. Analysts commonly spend a large share of project time on it.
+
+Handling missing values in a dataset: First understand why values are missing: completely at random, related to other observed variables, or related to the missing value itself. Then choose an approach: delete rows or columns if the loss is small or the column is mostly empty; impute with the mean, median or mode for simple cases; use group-based, regression or nearest-neighbour imputation for better accuracy; or keep 'missing' as its own category or add a missing-indicator flag. Always document what you did, since imputation can bias results.
+
+Detecting and handling outliers: Detect outliers with box plots, the IQR rule (values below Q1 - 1.5*IQR or above Q3 + 1.5*IQR), z-scores (commonly beyond 3 standard deviations), or model-based methods such as isolation forest. Investigate before acting: an outlier may be an error, or a genuine and important observation. Options include correcting obvious errors, capping (winsorizing), transforming (e.g. log), using robust statistics like the median, or analyzing with and without them.
+
+Finding and removing duplicate records: Decide what defines a duplicate: an exact match on all columns, or a match on a key such as customer ID plus date. Check counts of duplicates first, review a sample, then remove them while keeping the most appropriate record (for example the latest). In pandas use df.duplicated() and df.drop_duplicates(); in SQL use ROW_NUMBER() over a partition of the key columns and keep row 1.
+
+Fixing inconsistent formats and data types: Standardize text case and whitespace, unify category spellings (for example 'USA', 'U.S.', 'United States'), parse dates into a single datetime type, convert numbers stored as text, and standardize units and currencies. Validate afterwards with value counts, min/max checks and type checks. Keep the raw data untouched and do cleaning in a reproducible script.
+
+Scaling puts numeric features on comparable ranges. Normalization (min-max) rescales values to a range such as 0 to 1. Standardization (z-score) rescales to mean 0 and standard deviation 1. It is important for distance-based and gradient-based methods such as k-nearest neighbours, k-means, SVM, PCA and neural networks, but generally not needed for tree-based models. Fit the scaler on training data only to avoid leakage.
+
+
+EXPLORATORY DATA ANALYSIS
+
+EDA is the initial investigation of a dataset to understand its structure, quality, distributions and relationships before formal modeling. It uses summary statistics and visualizations to spot patterns, anomalies, missing data and hypotheses worth testing.
+
+Checklist for starting EDA on a new dataset: 1) Check shape, column names and data types. 2) Preview the first and last rows. 3) Count missing values and duplicates. 4) Compute summary statistics for numeric columns and value counts for categorical ones. 5) Plot distributions (histograms, box plots). 6) Examine relationships (scatter plots, correlation matrix, grouped aggregates). 7) Check outliers and impossible values. 8) Write down questions and hypotheses that come up.
+
+Univariate analysis examines one variable at a time (histogram, mean, frequency table). Bivariate analysis looks at the relationship between two variables (scatter plot, correlation, cross-tabulation). Multivariate analysis considers three or more variables together (pair plots, heatmaps, regression, PCA).
+
+
+DESCRIPTIVE STATISTICS
+
+The mean is the arithmetic average and is sensitive to outliers. The median is the middle value when sorted and is robust to outliers. The mode is the most frequent value and is the only one that works for nominal categories. For skewed data such as income, the median is usually more representative than the mean.
+
+Range is max minus min. Variance is the average squared deviation from the mean. Standard deviation is the square root of the variance, in the same units as the data. The interquartile range (IQR) is Q3 minus Q1 and is robust to outliers. A larger spread means values are more variable around the center.
+
+Skewness measures asymmetry of a distribution. Right (positive) skew has a long tail to the high end, with mean greater than median. Left (negative) skew has a long tail to the low end. Kurtosis measures how heavy the tails are compared with a normal distribution; high kurtosis means more extreme values. Log or power transformations often reduce right skew.
+
+The normal distribution is a symmetric, bell-shaped distribution defined by its mean and standard deviation. About 68% of values fall within one standard deviation of the mean, about 95% within two, and about 99.7% within three (the empirical rule). Many statistical methods assume approximate normality, and the central limit theorem explains why sample means tend toward normality for large samples.
+
+Correlation measures how strongly two variables move together, usually with Pearson's r from -1 to +1 for linear relationships, or Spearman's rho for monotonic or ranked relationships. Correlation does not imply causation: a third confounding variable, reverse causality or coincidence can explain the relationship. Establishing causation generally requires randomized experiments or careful causal inference methods.
+
+
+INFERENTIAL STATISTICS
+
+A population is the entire group you want to understand; a sample is a subset you actually observe. Inferential statistics uses sample data to draw conclusions about the population. Good conclusions require a sample that is representative, which is best achieved by random sampling.
+
+Simple random sampling gives every unit equal chance. Stratified sampling splits the population into groups and samples within each. Cluster sampling randomly selects whole groups. Systematic sampling picks every k-th unit. Convenience sampling uses whatever is easy to reach and is prone to bias.
+
+Hypothesis testing is a framework for deciding whether sample evidence is strong enough to reject a default assumption. You state a null hypothesis (H0, usually 'no effect or no difference') and an alternative (H1), choose a significance level (commonly 0.05), compute a test statistic and p-value, and reject H0 if the p-value is below the significance level. Failing to reject H0 does not prove it true.
+
+A p-value is the probability of seeing results at least as extreme as those observed, assuming the null hypothesis is true. A small p-value means the data would be unusual under the null. It is not the probability that the null is true, and it says nothing about the size or importance of an effect. Report effect sizes and confidence intervals alongside p-values.
+
+A Type I error is a false positive: rejecting a true null hypothesis. Its probability is the significance level alpha. A Type II error is a false negative: failing to reject a false null hypothesis, with probability beta. Statistical power equals 1 minus beta, the chance of detecting a real effect. Larger samples increase power.
+
+A confidence interval is a range of plausible values for a population parameter computed from sample data. A 95% confidence interval means that if you repeated the sampling process many times, about 95% of the intervals constructed this way would contain the true value. It does not mean there is a 95% probability the true value lies in one specific computed interval.
+
+Choosing a statistical test: Comparing two group means with roughly normal data: t-test (independent or paired). Comparing three or more group means: ANOVA. Non-normal data or ranks: Mann-Whitney U (two groups) or Kruskal-Wallis (three or more). Association between two categorical variables: chi-square test. Relationship between two numeric variables: Pearson or Spearman correlation. Comparing proportions: z-test for proportions. Check each test's assumptions first.
+
+Designing and analyzing an A/B test: Define one primary metric and a hypothesis. Estimate the required sample size from the baseline rate, minimum detectable effect, significance level and power. Randomly assign users to control and variant, run the test for the planned duration without repeatedly peeking and stopping early, then compare using an appropriate test (for example a two-proportion z-test for conversion rates). Check for sample ratio mismatch, report effect size with a confidence interval, and consider practical significance, not only statistical significance.
+
+
+DATA VISUALIZATION
+
+Choosing the right chart: Comparison across categories: bar chart. Trend over time: line chart. Distribution of one variable: histogram or box plot. Relationship between two numeric variables: scatter plot. Part-to-whole with few categories: stacked bar or pie (use pie sparingly). Correlation across many variables: heatmap. Geographic patterns: map. Match the chart to the question and the variable types.
+
+A histogram shows the full shape of a distribution, including modes and skew. A box plot summarizes the median, quartiles and outliers compactly and is better for comparing many groups side by side. Use both when exploring a new variable.
+
+Best practices for data visualization: Lead with the message: give charts a clear title that states the takeaway. Remove clutter such as heavy gridlines and unnecessary 3D effects. Start bar chart axes at zero. Use color purposefully and make it accessible for color-blind readers. Label axes and units. Keep consistent scales when comparing charts. Highlight the key series and de-emphasize the rest.
+
+Common misleading charts include: Truncated y-axes that exaggerate differences, dual axes that imply false correlation, 3D charts that distort proportions, pie charts with too many slices, cherry-picked time windows, and inconsistent scales across panels. Always ask whether the chart would lead a reader to the correct conclusion.
+
+
+SQL
+
+SQL (Structured Query Language) is the standard language for querying and managing data in relational databases. Analysts use it to filter, join, aggregate and transform large datasets directly where they are stored, usually much faster than pulling raw data into a spreadsheet.
+
+SQL is written as SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT, but it is logically evaluated in this order: FROM (and JOINs), WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. This is why you cannot use a SELECT alias inside WHERE in most databases.
+
+WHERE filters individual rows before grouping and cannot use aggregate functions. HAVING filters groups after GROUP BY and can use aggregates. Example: SELECT region, SUM(sales) FROM orders WHERE year = 2026 GROUP BY region HAVING SUM(sales) > 100000;
+
+INNER JOIN returns rows with matches in both tables. LEFT JOIN returns all rows from the left table plus matches from the right (NULL where none). RIGHT JOIN is the mirror image. FULL OUTER JOIN returns all rows from both tables. CROSS JOIN returns every combination of rows. A self join joins a table to itself, for example to relate employees to managers.
+
+Joins that return more rows than expected: Usually the join key is not unique in one or both tables, so each match multiplies rows (a many-to-many or one-to-many fan-out). Check uniqueness of the key with GROUP BY key HAVING COUNT(*) > 1, deduplicate or aggregate one side before joining, and compare row counts before and after the join. Also check for accidental cross joins caused by missing join conditions.
+
+Window functions compute values across a set of related rows without collapsing them into one row like GROUP BY does. Syntax: function() OVER (PARTITION BY col ORDER BY col). Common ones: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, SUM() OVER for running totals, and AVG() OVER for moving averages. Example: SELECT customer_id, order_date, SUM(amount) OVER (PARTITION BY customer_id ORDER BY order_date) AS running_total FROM orders;
+
+A common table expression (CTE) is a named temporary result defined with WITH that you can reference in the main query. CTEs make complex queries more readable by breaking them into steps and can be referenced multiple times. Example: WITH monthly AS (SELECT month, SUM(sales) AS total FROM orders GROUP BY month) SELECT * FROM monthly WHERE total > 10000;
+
+NULL means unknown or missing, not zero or an empty string. Any comparison with NULL using = or <> yields unknown, so use IS NULL or IS NOT NULL. Aggregates like SUM, AVG and COUNT(column) ignore NULLs, while COUNT(*) counts all rows. Use COALESCE(column, default) to substitute a value.
+
+
+PYTHON FOR ANALYSIS
+
+pandas for tabular data manipulation, NumPy for numerical arrays, Matplotlib and Seaborn for static visualization, Plotly for interactive charts, SciPy and statsmodels for statistics, and scikit-learn for machine learning. Polars is a faster alternative to pandas for large data. Jupyter notebooks are the common working environment.
+
+Inspecting a pandas DataFrame: Useful calls: df.head() and df.tail() to preview rows, df.shape for dimensions, df.info() for dtypes and non-null counts, df.describe() for numeric summaries, df.describe(include='object') for text columns, df.isna().sum() for missing counts, df['col'].value_counts() for category frequencies, and df.nunique() for distinct counts.
+
+Cleaning data in pandas: Missing values: df.dropna() or df.fillna(value). Duplicates: df.drop_duplicates(). Types: df['col'].astype('int64') and pd.to_datetime(df['date']). Text: df['col'].str.strip().str.lower(). Renaming: df.rename(columns={'old': 'new'}). Replace values: df['col'].replace({'USA': 'United States'}). Filter bad rows with boolean indexing, for example df[df['age'].between(0, 120)].
+
+Grouping and aggregating data in pandas: Use groupby with agg. Example: df.groupby('region').agg(total_sales=('sales', 'sum'), avg_price=('price', 'mean'), orders=('order_id', 'nunique')).reset_index(). For pivot-style summaries use pd.pivot_table(df, index='region', columns='month', values='sales', aggfunc='sum').
+
+Merging DataFrames in pandas: Use pd.merge(left, right, on='key', how='left'), where how can be inner, left, right or outer. Use left_on and right_on when key names differ. Use pd.concat([df1, df2]) to stack rows or columns. Add validate='one_to_one' or 'many_to_one' to catch unexpected duplicate keys, and check len() before and after the merge.
+
+
+MACHINE LEARNING BASICS
+
+Supervised learning trains on labeled examples to predict a known target, covering regression (numeric targets) and classification (categories). Unsupervised learning finds structure in unlabeled data, for example clustering customers or reducing dimensionality. Semi-supervised and reinforcement learning are other paradigms.
+
+Linear regression models a numeric outcome as a weighted sum of input variables plus an intercept, fitted by minimizing squared errors. Coefficients describe the expected change in the outcome for a one-unit change in a predictor, holding others constant. Key assumptions: linearity, independent errors, constant error variance, roughly normal residuals, and low multicollinearity among predictors.
+
+Logistic regression is a classification method that models the probability of a binary outcome using the logistic (sigmoid) function. Outputs are probabilities between 0 and 1, converted to classes with a threshold (often 0.5, but tunable). Coefficients are interpretable as changes in log-odds, and exponentiated coefficients give odds ratios.
+
+Evaluating models: Regression: MAE (average absolute error), RMSE (penalizes large errors), and R-squared (share of variance explained). Classification: accuracy, precision (of predicted positives, how many are correct), recall (of actual positives, how many were found), F1 (balance of precision and recall), ROC-AUC, and the confusion matrix. For imbalanced classes, accuracy is misleading, so prefer precision, recall, F1 or PR-AUC.
+
+Clustering groups similar observations without labels. K-means picks k centroids, assigns each point to the nearest centroid, recomputes centroids as cluster means, and repeats until assignments stabilize. Choose k with the elbow method or silhouette score, scale features first, and remember that k-means favors roughly spherical clusters of similar size.
+
+Overfitting means a model learns noise in the training data and performs well on it but poorly on new data (low bias, high variance). Underfitting means the model is too simple to capture the pattern and performs poorly everywhere (high bias). Reduce overfitting with more data, simpler models, regularization, feature selection and cross-validation. Reduce underfitting with more expressive models or better features.
+
+A train-test split holds out part of the data (often 20 to 30 percent) to estimate performance on unseen data. K-fold cross-validation splits data into k parts, trains on k-1 and tests on the remaining one, rotating through all folds and averaging the scores for a more stable estimate. For time series use time-ordered splits, never random shuffling. Keep a final test set untouched until the end.
+
+Data leakage occurs when information that would not be available at prediction time influences model training, producing unrealistically good results. Common causes: scaling or imputing on the full dataset before splitting, including features derived from the target, using future information in time series, and duplicates across train and test sets. Prevent it by splitting first and fitting all preprocessing steps on training data only, for example inside a pipeline.
+
+One-hot encoding creates a binary column per category and suits nominal variables with few levels. Ordinal (label) encoding maps ordered categories to integers. Target or frequency encoding helps with high-cardinality features but must be done carefully to avoid leakage. Some tree-based libraries handle categoricals natively.
+
+Dealing with imbalanced classes: Use metrics suited to imbalance (precision, recall, F1, PR-AUC) instead of accuracy. Techniques include class weights, resampling (oversampling the minority class, undersampling the majority class, or SMOTE applied to training data only), adjusting the decision threshold, and collecting more minority-class data. Always keep the test set at the real-world class distribution.
+
+
+BUSINESS ANALYTICS
+
+Turning a business question into an analysis plan: Clarify the decision the analysis will inform, then define success metrics, the population and the time frame. Translate the question into testable hypotheses, identify the data needed and where it lives, list assumptions and limitations, and agree on the deliverable format with stakeholders before starting. A well-scoped question prevents wasted effort.
+
+Conversion rate (orders divided by visits), average order value (revenue divided by orders), customer acquisition cost (acquisition spend divided by new customers), customer lifetime value (expected revenue per customer over their relationship), churn rate (customers lost divided by customers at start of period), retention rate, monthly recurring revenue (MRR), and repeat purchase rate.
+
+Presenting findings to non-technical stakeholders: Start with the answer and recommendation, then supporting evidence. Use plain language, one clear message per chart, and concrete numbers tied to business impact. State assumptions and uncertainty honestly, avoid jargon, and end with specific next steps. Keep technical detail in an appendix.
+
+Cohort analysis groups users by a shared starting characteristic, usually signup or first-purchase period, and tracks their behavior over time. It reveals retention and lifetime-value patterns that overall averages hide, for example whether newer cohorts retain better than older ones. It is commonly displayed as a cohort retention heatmap.
+
+Funnel analysis measures how many users move through an ordered sequence of steps, such as visit, product view, add to cart, checkout and purchase, and where they drop off. Compute conversion between each step, segment by channel or device to find where friction is largest, and prioritize fixes at the steps with the biggest losses.
+
+
+TOOLS
+
+A common starting path is: spreadsheets (Excel or Google Sheets) for basics, SQL for querying databases, a BI tool (Power BI, Tableau or Looker Studio) for dashboards, and Python or R for deeper analysis and automation. Learn SQL and one visualization tool first, since they are the most widely required in analyst roles.
+
+Excel suits small datasets, quick ad hoc work and sharing with non-technical users. SQL is best for querying and aggregating data that lives in databases. Python (or R) is best for large or messy data, repeatable pipelines, statistics, machine learning and custom visualization. Most analysts combine them: SQL to extract, Python to analyze, a BI tool to present.
+
+An operational database stores current transactional data for applications. A data warehouse stores cleaned, structured, historical data modeled for reporting and analytics. A data lake stores large volumes of raw data in many formats, including unstructured data, cheaply and with schema applied on read. A lakehouse combines elements of both.
+
+ETL (extract, transform, load) transforms data before loading it into the destination. ELT (extract, load, transform) loads raw data first and transforms it inside the warehouse, which is common with modern cloud warehouses because they scale compute well. Both move data from source systems into a form ready for analysis.
+
+
+DATA QUALITY AND GOVERNANCE
+
+Common dimensions are accuracy (values are correct), completeness (required data is present), consistency (no conflicts across sources), timeliness (data is up to date), validity (values follow defined formats and rules), and uniqueness (no unwanted duplicates). Define checks for each dimension and monitor them continuously.
+
+Data privacy and ethics for analysts: Collect and use only the data you need, respect consent and applicable laws such as GDPR, CCPA and India's DPDP Act, and protect personal data through access controls, anonymization or pseudonymization and secure storage. Watch for bias in data and models, avoid using sensitive attributes in ways that cause unfair outcomes, and be transparent about limitations. Consult your organization's legal or compliance team for specific obligations.
+
+A data dictionary documents each field in a dataset: its name, description, type, allowed values, units, source and any business rules. It prevents misinterpretation, speeds up onboarding and makes analyses reproducible and auditable.
+
+
+COMMON PITFALLS
+
+Common mistakes in data analysis include: Starting without a clear question, skipping data quality checks, confusing correlation with causation, cherry-picking results, ignoring sample size and selection bias, p-hacking by running many tests and reporting only significant ones, misleading visualizations, not documenting steps, and over-relying on averages that hide subgroup differences.
+
+Simpson's paradox occurs when a trend that appears in several separate groups reverses or disappears when the groups are combined. It happens when a lurking variable affects group sizes and outcomes. The lesson is to examine data by relevant subgroups before drawing conclusions from aggregated numbers.
+
+Selection bias arises when the data collected is not representative of the population of interest. Survivorship bias is a form of it where only 'survivors' are observed, such as analyzing only successful companies and ignoring those that failed. Both lead to overly optimistic or distorted conclusions, so always ask who or what is missing from your data.
+
+
+CAREER AND LEARNING
+
+Technical skills: SQL, spreadsheets, a programming language such as Python or R, statistics, data visualization and a BI tool. Analytical skills: structured problem solving, critical thinking and attention to detail. Soft skills: communication, storytelling, stakeholder management and business understanding. Building a portfolio of real projects is the best way to demonstrate them.
+
+Practicing data analysis: Work on public datasets (for example from Kaggle, government open-data portals or the UCI Machine Learning Repository), pick a question you care about, and complete the whole workflow from cleaning to presentation. Practice SQL with online exercise sites, replicate analyses from published articles, and share your work in a notebook or blog so you get feedback.
+
+GLOSSARY
+
+Aggregation: Combining many values into a summary value such as a sum, average, count, minimum or maximum.
+Bias (statistical): A systematic error that pushes estimates consistently away from the true value.
+Cardinality: The number of distinct values in a column.
+Confounder: A variable that influences both the predictor and the outcome, creating a misleading association.
+Dashboard: A visual display of key metrics and charts, usually updated automatically from live data.
+Feature: An input variable used by a model to make predictions.
+Granularity: The level of detail of a dataset, for example one row per order versus one row per customer.
+Imputation: Filling in missing values with estimated ones.
+Normalization: Rescaling values to a common range, commonly 0 to 1.
+Primary key: A column or set of columns that uniquely identifies each row in a table.
+Foreign key: A column that references the primary key of another table, used to link tables.
+Quartile: Values that divide sorted data into four equal parts; Q1, Q2 (median) and Q3 mark the 25th, 50th and 75th percentiles.
+Regression: A family of methods for modeling the relationship between a numeric outcome and one or more predictors.
+Schema: The structure of a database or dataset: tables, columns, data types and relationships.
+Standard error: The standard deviation of a sample statistic, such as the sample mean, across repeated samples.
+Target variable: The outcome a model is trained to predict, also called the label or dependent variable.
